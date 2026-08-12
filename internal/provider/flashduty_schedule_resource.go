@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64default"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
@@ -164,14 +165,20 @@ func (r *ScheduleResource) Schema(ctx context.Context, req resource.SchemaReques
 						},
 						"fair_rotation": schema.BoolAttribute{
 							Optional:            true,
+							Computed:            true,
+							Default:             booldefault.StaticBool(false),
 							MarkdownDescription: "Whether to enable fair rotation.",
 						},
 						"handoff_time": schema.Int64Attribute{
 							Optional:            true,
+							Computed:            true,
+							Default:             int64default.StaticInt64(0),
 							MarkdownDescription: "The handoff time in seconds.",
 						},
 						"restrict_mode": schema.Int64Attribute{
 							Optional:            true,
+							Computed:            true,
+							Default:             int64default.StaticInt64(0),
 							MarkdownDescription: "The restriction mode. 0 = none.",
 						},
 						"restrict_periods": schema.ListNestedAttribute{
@@ -203,6 +210,8 @@ func (r *ScheduleResource) Schema(ctx context.Context, req resource.SchemaReques
 						},
 						"mask_continuous_enabled": schema.BoolAttribute{
 							Optional:            true,
+							Computed:            true,
+							Default:             booldefault.StaticBool(false),
 							MarkdownDescription: "Whether continuous mask is enabled.",
 						},
 						"groups": schema.ListNestedAttribute{
@@ -245,6 +254,8 @@ func (r *ScheduleResource) Schema(ctx context.Context, req resource.SchemaReques
 				Attributes: map[string]schema.Attribute{
 					"advance_in_time": schema.Int64Attribute{
 						Optional:            true,
+						Computed:            true,
+						Default:             int64default.StaticInt64(0),
 						MarkdownDescription: "Advance notification time in seconds.",
 					},
 					"fixed_time": schema.SingleNestedAttribute{
@@ -539,21 +550,16 @@ func (r *ScheduleResource) readLayers(_ context.Context, layers []client.Schedul
 			RotationValue: types.Int64Value(int64(layer.RotationValue)),
 		}
 
+		// layer_end is a Unix timestamp, not a duration: 0 has no meaning
+		// as a real end time distinct from "no end configured", so it
+		// stays Null on zero.
 		if layer.LayerEnd != 0 {
 			l.LayerEnd = types.Int64Value(layer.LayerEnd)
 		}
-		if layer.FairRotation {
-			l.FairRotation = types.BoolValue(true)
-		}
-		if layer.HandoffTime != 0 {
-			l.HandoffTime = types.Int64Value(int64(layer.HandoffTime))
-		}
-		if layer.RestrictMode != 0 {
-			l.RestrictMode = types.Int64Value(int64(layer.RestrictMode))
-		}
-		if layer.MaskContinuousEnabled {
-			l.MaskContinuousEnabled = types.BoolValue(true)
-		}
+		l.FairRotation = types.BoolValue(layer.FairRotation)
+		l.HandoffTime = types.Int64Value(int64(layer.HandoffTime))
+		l.RestrictMode = types.Int64Value(int64(layer.RestrictMode))
+		l.MaskContinuousEnabled = types.BoolValue(layer.MaskContinuousEnabled)
 
 		for _, rp := range layer.RestrictPeriods {
 			l.RestrictPeriods = append(l.RestrictPeriods, ScheduleRestrictPeriodModel{
@@ -655,10 +661,17 @@ func (r *ScheduleResource) readNotify(_ context.Context, notify *client.Schedule
 		return nil
 	}
 
-	result := &ScheduleNotifyModel{}
+	// The server returns a non-nil ScheduleNotify struct even when the
+	// resource was never configured with a `notify` block. Detect that
+	// case from the raw response (not the mapped model, since
+	// AdvanceInTime is always given a concrete value below) and collapse
+	// it to nil so an unconfigured `notify` doesn't reappear in state.
+	if notify.AdvanceInTime == 0 && notify.FixedTime == nil && notify.By == nil && len(notify.Webhooks) == 0 {
+		return nil
+	}
 
-	if notify.AdvanceInTime != 0 {
-		result.AdvanceInTime = types.Int64Value(int64(notify.AdvanceInTime))
+	result := &ScheduleNotifyModel{
+		AdvanceInTime: types.Int64Value(int64(notify.AdvanceInTime)),
 	}
 
 	if notify.FixedTime != nil {
@@ -696,10 +709,6 @@ func (r *ScheduleResource) readNotify(_ context.Context, notify *client.Schedule
 			whModel.Settings = types.StringValue(string(settingsJSON))
 		}
 		result.Webhooks = append(result.Webhooks, whModel)
-	}
-
-	if result.AdvanceInTime.IsNull() && result.FixedTime == nil && result.By == nil && len(result.Webhooks) == 0 {
-		return nil
 	}
 
 	return result
