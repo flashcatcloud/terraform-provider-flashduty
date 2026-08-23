@@ -53,24 +53,31 @@ type CreateTemplateResult struct {
 	TemplateName string `json:"template_name"`
 }
 
+// UpdateTemplateRequest carries the practitioner's complete desired state for a
+// template. /template/update writes only the fields present in the request, so
+// every channel is sent unconditionally — no `omitempty` — and a channel the
+// configuration leaves out is sent as the empty string, which clears it.
+// TeamID is the exception: it is a pointer because a nil value must stay off
+// the wire (keep the template where it is) while an explicit 0 means
+// account-wide.
 type UpdateTemplateRequest struct {
 	TemplateID   string `json:"template_id"`
-	TeamID       int64  `json:"team_id,omitempty"`
+	TeamID       *int64 `json:"team_id,omitempty"`
 	TemplateName string `json:"template_name"`
-	Description  string `json:"description,omitempty"`
-	Email        string `json:"email,omitempty"`
-	SMS          string `json:"sms,omitempty"`
-	Dingtalk     string `json:"dingtalk,omitempty"`
-	Wecom        string `json:"wecom,omitempty"`
-	Feishu       string `json:"feishu,omitempty"`
-	FeishuApp    string `json:"feishu_app,omitempty"`
-	DingtalkApp  string `json:"dingtalk_app,omitempty"`
-	WecomApp     string `json:"wecom_app,omitempty"`
-	TeamsApp     string `json:"teams_app,omitempty"`
-	SlackApp     string `json:"slack_app,omitempty"`
-	Slack        string `json:"slack,omitempty"`
-	Zoom         string `json:"zoom,omitempty"`
-	Telegram     string `json:"telegram,omitempty"`
+	Description  string `json:"description"`
+	Email        string `json:"email"`
+	SMS          string `json:"sms"`
+	Dingtalk     string `json:"dingtalk"`
+	Wecom        string `json:"wecom"`
+	Feishu       string `json:"feishu"`
+	FeishuApp    string `json:"feishu_app"`
+	DingtalkApp  string `json:"dingtalk_app"`
+	WecomApp     string `json:"wecom_app"`
+	TeamsApp     string `json:"teams_app"`
+	SlackApp     string `json:"slack_app"`
+	Slack        string `json:"slack"`
+	Zoom         string `json:"zoom"`
+	Telegram     string `json:"telegram"`
 }
 
 type GetTemplateRequest struct {
