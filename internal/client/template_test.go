@@ -6,10 +6,10 @@ import (
 	"testing"
 )
 
-// /template/update writes only the fields present in the request. The provider
-// always holds the practitioner's complete desired state, so every channel has
-// to reach the wire — a channel dropped by the encoder is a channel Terraform
-// can never clear, and the resource would drift forever.
+// The provider always holds the practitioner's complete desired state, so every
+// channel has to reach the wire. A channel the encoder drops is a channel whose
+// value the server has to infer, and the moment it infers "leave it alone"
+// instead of "clear it" the resource stops converging.
 func TestUpdateTemplateRequestSendsEveryChannel(t *testing.T) {
 	body, err := json.Marshal(&UpdateTemplateRequest{
 		TemplateID:   "t-1",

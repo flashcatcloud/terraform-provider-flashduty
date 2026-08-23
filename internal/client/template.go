@@ -54,12 +54,17 @@ type CreateTemplateResult struct {
 }
 
 // UpdateTemplateRequest carries the practitioner's complete desired state for a
-// template. /template/update writes only the fields present in the request, so
-// every channel is sent unconditionally — no `omitempty` — and a channel the
-// configuration leaves out is sent as the empty string, which clears it.
-// TeamID is the exception: it is a pointer because a nil value must stay off
-// the wire (keep the template where it is) while an explicit 0 means
-// account-wide.
+// template, so every channel is sent unconditionally — no `omitempty`. A
+// channel set to "" in the configuration reaches the server as "" and is
+// cleared, rather than vanishing from the request and leaving the server to
+// infer what was meant. That is correct however /template/update treats an
+// absent field, which is the point: the request says what the configuration
+// says.
+//
+// TeamID is the exception, and it is a pointer for the opposite reason: the
+// server already leaves the template's team alone when team_id is absent, so a
+// null attribute must stay off the wire while an explicit 0 — account-wide
+// scope — must reach it.
 type UpdateTemplateRequest struct {
 	TemplateID   string `json:"template_id"`
 	TeamID       *int64 `json:"team_id,omitempty"`
