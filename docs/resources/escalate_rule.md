@@ -119,7 +119,7 @@ resource "flashduty_escalate_rule" "critical" {
 - `aggr_window` (Number) Aggregation window in seconds (0-3600).
 - `description` (String) The description of the rule.
 - `filters` (Attributes List) Alert matching filter conditions (OR between groups, AND within conditions). (see [below for nested schema](#nestedatt--filters))
-- `priority` (Number) The priority of the escalation rule for ordering.
+- `priority` (Number) The priority of the escalation rule for ordering. Defaults to `1`.
 - `time_filters` (Attributes List) Time-based filter conditions for when this rule applies. (see [below for nested schema](#nestedatt--time_filters))
 
 ### Read-Only

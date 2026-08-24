@@ -53,24 +53,36 @@ type CreateTemplateResult struct {
 	TemplateName string `json:"template_name"`
 }
 
+// UpdateTemplateRequest carries the practitioner's complete desired state for a
+// template, so every channel is sent unconditionally — no `omitempty`. A
+// channel set to "" in the configuration reaches the server as "" and is
+// cleared, rather than vanishing from the request and leaving the server to
+// infer what was meant. That is correct however /template/update treats an
+// absent field, which is the point: the request says what the configuration
+// says.
+//
+// TeamID is the exception, and it is a pointer for the opposite reason: the
+// server already leaves the template's team alone when team_id is absent, so a
+// null attribute must stay off the wire while an explicit 0 — account-wide
+// scope — must reach it.
 type UpdateTemplateRequest struct {
 	TemplateID   string `json:"template_id"`
-	TeamID       int64  `json:"team_id,omitempty"`
+	TeamID       *int64 `json:"team_id,omitempty"`
 	TemplateName string `json:"template_name"`
-	Description  string `json:"description,omitempty"`
-	Email        string `json:"email,omitempty"`
-	SMS          string `json:"sms,omitempty"`
-	Dingtalk     string `json:"dingtalk,omitempty"`
-	Wecom        string `json:"wecom,omitempty"`
-	Feishu       string `json:"feishu,omitempty"`
-	FeishuApp    string `json:"feishu_app,omitempty"`
-	DingtalkApp  string `json:"dingtalk_app,omitempty"`
-	WecomApp     string `json:"wecom_app,omitempty"`
-	TeamsApp     string `json:"teams_app,omitempty"`
-	SlackApp     string `json:"slack_app,omitempty"`
-	Slack        string `json:"slack,omitempty"`
-	Zoom         string `json:"zoom,omitempty"`
-	Telegram     string `json:"telegram,omitempty"`
+	Description  string `json:"description"`
+	Email        string `json:"email"`
+	SMS          string `json:"sms"`
+	Dingtalk     string `json:"dingtalk"`
+	Wecom        string `json:"wecom"`
+	Feishu       string `json:"feishu"`
+	FeishuApp    string `json:"feishu_app"`
+	DingtalkApp  string `json:"dingtalk_app"`
+	WecomApp     string `json:"wecom_app"`
+	TeamsApp     string `json:"teams_app"`
+	SlackApp     string `json:"slack_app"`
+	Slack        string `json:"slack"`
+	Zoom         string `json:"zoom"`
+	Telegram     string `json:"telegram"`
 }
 
 type GetTemplateRequest struct {

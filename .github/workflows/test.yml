@@ -29,6 +29,9 @@ jobs:
           cache: true
       - run: go mod download
       - run: go build -v .
+      # TF_ACC is unset here, so acceptance tests skip and this runs the
+      # package-level unit tests only.
+      - run: go test ./...
       - name: Run linters
         uses: golangci/golangci-lint-action@1e7e51e771db61008b38414a730f564565cf7c20 # v9.2.0
         with:

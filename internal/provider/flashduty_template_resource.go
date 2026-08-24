@@ -246,7 +246,8 @@ func (r *TemplateResource) Update(ctx context.Context, req resource.UpdateReques
 	}
 
 	if !data.TeamID.IsNull() {
-		updateReq.TeamID = data.TeamID.ValueInt64()
+		teamID := data.TeamID.ValueInt64()
+		updateReq.TeamID = &teamID
 	}
 
 	err := r.client.UpdateTemplate(ctx, updateReq)
