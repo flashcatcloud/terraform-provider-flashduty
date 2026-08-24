@@ -1,3 +1,13 @@
+## 0.1.1
+
+BUG FIXES:
+
+* `flashduty_template`: `team_id = 0` (move a template back to account scope) now reaches the API. The field was dropped from the update payload whenever it was zero, so the template stayed on its team and every subsequent plan re-proposed the same change.
+
+ENHANCEMENTS:
+
+* `flashduty_template`: the update payload now always carries every channel body the provider manages, plus `description`, including when they are empty. `POST /template/update` now applies a partial update — a field the request omits keeps its stored value — so an always-present payload is what makes `""` mean "clear this channel" and keeps the resource converging on the declared configuration. Channels the provider does not model (currently `voice`) are left untouched by design.
+
 ## 0.1.0
 
 Initial release:
