@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
@@ -121,6 +122,8 @@ func (r *RouteResource) Schema(ctx context.Context, req resource.SchemaRequest, 
 						"fallthrough": schema.BoolAttribute{
 							MarkdownDescription: "Whether to continue matching after this rule.",
 							Optional:            true,
+							Computed:            true,
+							Default:             booldefault.StaticBool(false),
 						},
 						"routing_mode": schema.StringAttribute{
 							MarkdownDescription: "Routing mode (standard, name_mapping).",
@@ -368,9 +371,7 @@ func (r *RouteResource) mapRouteToModel(ctx context.Context, route *client.Route
 		for i, routeCase := range route.Cases {
 			caseModel := RouteCaseModel{}
 
-			if routeCase.Fallthrough {
-				caseModel.Fallthrough = types.BoolValue(true)
-			}
+			caseModel.Fallthrough = types.BoolValue(routeCase.Fallthrough)
 			if routeCase.RoutingMode != "" {
 				caseModel.RoutingMode = types.StringValue(routeCase.RoutingMode)
 			}

@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64default"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -143,6 +144,8 @@ func (r *ChannelResource) Schema(ctx context.Context, req resource.SchemaRequest
 					},
 					"time_window": schema.Int64Attribute{
 						Optional:            true,
+						Computed:            true,
+						Default:             int64default.StaticInt64(0),
 						MarkdownDescription: "Time window in minutes (0-60). 0 means merge until incident closes.",
 					},
 					"cases": schema.ListNestedAttribute{
@@ -186,6 +189,8 @@ func (r *ChannelResource) Schema(ctx context.Context, req resource.SchemaRequest
 					},
 					"all_equals_required": schema.BoolAttribute{
 						Optional:            true,
+						Computed:            true,
+						Default:             booldefault.StaticBool(false),
 						MarkdownDescription: "Whether all grouping dimensions must be present. Default `false`.",
 					},
 					"i_keys": schema.ListAttribute{
@@ -512,12 +517,11 @@ func (r *ChannelResource) readGroup(ctx context.Context, g *client.ChannelGroup,
 		Method: types.StringValue(g.Method),
 	}
 
-	if g.TimeWindow != 0 {
-		result.TimeWindow = types.Int64Value(int64(g.TimeWindow))
-	}
-	if g.AllEqualsRequired {
-		result.AllEqualsRequired = types.BoolValue(true)
-	}
+	result.TimeWindow = types.Int64Value(int64(g.TimeWindow))
+	result.AllEqualsRequired = types.BoolValue(g.AllEqualsRequired)
+	// i_score_threshold has a documented valid range of 0.5-1.0, so 0 is
+	// never a legal, distinct value the server would return for a
+	// configured group - it signals "not applicable" and stays Null.
 	if g.IScoreThreshold != 0 {
 		result.IScoreThreshold = types.Float64Value(g.IScoreThreshold)
 	}
