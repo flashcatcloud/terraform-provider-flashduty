@@ -205,7 +205,7 @@ func testAccFieldDataSourceConfig(name string) string {
 	return fmt.Sprintf(`
 resource "flashduty_field" "test" {
   field_name   = %[1]q
-  display_name = "Test Field"
+  display_name = "%[1]s_display"
   description  = "Test field for data source"
   field_type   = "text"
   value_type   = "string"

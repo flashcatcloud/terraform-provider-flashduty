@@ -27,6 +27,8 @@ The Flashduty Terraform provider allows you to manage [Flashduty](https://flashc
 | `flashduty_route` | Configure alert routing for shared integrations |
 | `flashduty_template` | Manage notification templates across channels |
 | `flashduty_alert_pipeline` | Define alert processing pipeline rules (transform, drop, inhibit) |
+| `flashduty_monitor_datasource` | Manage Monitors data sources |
+| `flashduty_monitor_alert_rule` | Manage Monitors alert rules |
 
 ### Data Sources
 
@@ -39,6 +41,8 @@ The Flashduty Terraform provider allows you to manage [Flashduty](https://flashc
 | `flashduty_route` / `flashduty_route_history` | Look up routing rules and change history |
 | `flashduty_template` / `flashduty_templates` | Look up notification templates |
 | `flashduty_alert_pipeline` | Look up alert pipeline rules |
+| `flashduty_monitor_datasource` / `flashduty_monitor_datasources` | Look up Monitors data sources |
+| `flashduty_monitor_alert_rule` / `flashduty_monitor_alert_rules` | Look up Monitors alert rules |
 
 ## Requirements
 

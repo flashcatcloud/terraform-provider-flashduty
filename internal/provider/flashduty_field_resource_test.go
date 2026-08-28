@@ -11,6 +11,8 @@ import (
 func TestAccFieldResource(t *testing.T) {
 	// field_name must match ^[a-zA-Z_][a-zA-Z0-9_]{0,39}$ (no hyphens)
 	rName := "tf_test_" + acctest.RandStringFromCharSet(8, "abcdefghijklmnopqrstuvwxyz")
+	displayName := rName + "_display"
+	updatedDisplayName := rName + "_display_updated"
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
@@ -18,10 +20,10 @@ func TestAccFieldResource(t *testing.T) {
 		Steps: []resource.TestStep{
 			// Create and Read testing
 			{
-				Config: testAccFieldResourceConfig(rName),
+				Config: testAccFieldResourceConfig(rName, displayName),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("flashduty_field.test", "field_name", rName),
-					resource.TestCheckResourceAttr("flashduty_field.test", "display_name", "Test Field"),
+					resource.TestCheckResourceAttr("flashduty_field.test", "display_name", displayName),
 					resource.TestCheckResourceAttr("flashduty_field.test", "field_type", "single_select"),
 					resource.TestCheckResourceAttrSet("flashduty_field.test", "id"),
 				),
@@ -34,37 +36,37 @@ func TestAccFieldResource(t *testing.T) {
 			},
 			// Update and Read testing
 			{
-				Config: testAccFieldResourceConfigUpdated(rName),
+				Config: testAccFieldResourceConfigUpdated(rName, updatedDisplayName),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr("flashduty_field.test", "display_name", "Updated Field"),
+					resource.TestCheckResourceAttr("flashduty_field.test", "display_name", updatedDisplayName),
 				),
 			},
 		},
 	})
 }
 
-func testAccFieldResourceConfig(name string) string {
+func testAccFieldResourceConfig(name, displayName string) string {
 	return fmt.Sprintf(`
 resource "flashduty_field" "test" {
   field_name   = %[1]q
-  display_name = "Test Field"
+  display_name = %[2]q
   description  = "Test field description"
   field_type   = "single_select"
   value_type   = "string"
   options      = jsonencode(["Option1", "Option2", "Option3"])
 }
-`, name)
+`, name, displayName)
 }
 
-func testAccFieldResourceConfigUpdated(name string) string {
+func testAccFieldResourceConfigUpdated(name, displayName string) string {
 	return fmt.Sprintf(`
 resource "flashduty_field" "test" {
   field_name   = %[1]q
-  display_name = "Updated Field"
+  display_name = %[2]q
   description  = "Updated field description"
   field_type   = "single_select"
   value_type   = "string"
   options      = jsonencode(["Option1", "Option2", "Option3", "Option4"])
 }
-`, name)
+`, name, displayName)
 }

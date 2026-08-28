@@ -27,6 +27,8 @@ Flashduty Terraform Provider 允许您使用 [Terraform](https://www.terraform.i
 | `flashduty_route` | 配置共享集成的告警路由 |
 | `flashduty_template` | 管理跨渠道的通知模板 |
 | `flashduty_alert_pipeline` | 定义告警处理流水线规则（转换、丢弃、抑制） |
+| `flashduty_monitor_datasource` | 管理 Monitors 数据源 |
+| `flashduty_monitor_alert_rule` | 管理 Monitors 告警规则 |
 
 ### Data Sources
 
@@ -39,6 +41,8 @@ Flashduty Terraform Provider 允许您使用 [Terraform](https://www.terraform.i
 | `flashduty_route` / `flashduty_route_history` | 查询路由规则及变更历史 |
 | `flashduty_template` / `flashduty_templates` | 查询通知模板 |
 | `flashduty_alert_pipeline` | 查询告警处理流水线规则 |
+| `flashduty_monitor_datasource` / `flashduty_monitor_datasources` | 查询 Monitors 数据源 |
+| `flashduty_monitor_alert_rule` / `flashduty_monitor_alert_rules` | 查询 Monitors 告警规则 |
 
 ## 环境要求
 

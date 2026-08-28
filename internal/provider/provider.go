@@ -131,6 +131,8 @@ func (p *FlashdutyProvider) Resources(ctx context.Context) []func() resource.Res
 		NewRouteResource,
 		NewAlertPipelineResource,
 		NewTemplateResource,
+		NewMonitorDataSourceResource,
+		NewMonitorAlertRuleResource,
 	}
 }
 
@@ -149,6 +151,10 @@ func (p *FlashdutyProvider) DataSources(ctx context.Context) []func() datasource
 		NewTemplateDataSource,
 		NewTemplatesDataSource,
 		NewAlertPipelineDataSource,
+		NewMonitorDataSource,
+		NewMonitorDataSourcesDataSource,
+		NewMonitorAlertRuleDataSource,
+		NewMonitorAlertRulesDataSource,
 	}
 }
 
