@@ -5,9 +5,36 @@ import (
 	"testing"
 	"time"
 
+	fwresource "github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
+
+func TestScheduleResourceSchemaWebhookSettingsSensitive(t *testing.T) {
+	r := NewScheduleResource()
+	var resp fwresource.SchemaResponse
+	r.Schema(t.Context(), fwresource.SchemaRequest{}, &resp)
+	if resp.Diagnostics.HasError() {
+		t.Fatalf("unexpected schema diagnostics: %v", resp.Diagnostics)
+	}
+
+	notifyAttr, ok := resp.Schema.Attributes["notify"].(schema.SingleNestedAttribute)
+	if !ok {
+		t.Fatal("notify attribute is not a SingleNestedAttribute")
+	}
+	webhooksAttr, ok := notifyAttr.Attributes["webhooks"].(schema.ListNestedAttribute)
+	if !ok {
+		t.Fatal("notify.webhooks attribute is not a ListNestedAttribute")
+	}
+	settingsAttr, ok := webhooksAttr.NestedObject.Attributes["settings"]
+	if !ok {
+		t.Fatal("notify.webhooks.settings attribute not found")
+	}
+	if !settingsAttr.IsSensitive() {
+		t.Fatal("notify.webhooks[].settings must be marked Sensitive")
+	}
+}
 
 func TestAccScheduleResource(t *testing.T) {
 	rName := acctest.RandomWithPrefix("tf-test")

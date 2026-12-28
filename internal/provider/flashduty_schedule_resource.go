@@ -298,6 +298,7 @@ func (r *ScheduleResource) Schema(ctx context.Context, req resource.SchemaReques
 								},
 								"settings": schema.StringAttribute{
 									Required:            true,
+									Sensitive:           true,
 									MarkdownDescription: "Webhook settings as JSON string. Use `jsonencode()` to construct.",
 								},
 							},

@@ -4,10 +4,41 @@ import (
 	"fmt"
 	"testing"
 
+	fwresource "github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
+
+func TestEscalateRuleResourceSchemaWebhookSettingsSensitive(t *testing.T) {
+	r := NewEscalateRuleResource()
+	var resp fwresource.SchemaResponse
+	r.Schema(t.Context(), fwresource.SchemaRequest{}, &resp)
+	if resp.Diagnostics.HasError() {
+		t.Fatalf("unexpected schema diagnostics: %v", resp.Diagnostics)
+	}
+
+	layersAttr, ok := resp.Schema.Attributes["layers"].(schema.ListNestedAttribute)
+	if !ok {
+		t.Fatal("layers attribute is not a ListNestedAttribute")
+	}
+	targetAttr, ok := layersAttr.NestedObject.Attributes["target"].(schema.SingleNestedAttribute)
+	if !ok {
+		t.Fatal("layers.target attribute is not a SingleNestedAttribute")
+	}
+	webhooksAttr, ok := targetAttr.Attributes["webhooks"].(schema.ListNestedAttribute)
+	if !ok {
+		t.Fatal("layers.target.webhooks attribute is not a ListNestedAttribute")
+	}
+	settingsAttr, ok := webhooksAttr.NestedObject.Attributes["settings"]
+	if !ok {
+		t.Fatal("layers.target.webhooks.settings attribute not found")
+	}
+	if !settingsAttr.IsSensitive() {
+		t.Fatal("layers.target.webhooks[].settings must be marked Sensitive")
+	}
+}
 
 func TestAccEscalateRuleResource(t *testing.T) {
 	rName := acctest.RandomWithPrefix("tf-test")

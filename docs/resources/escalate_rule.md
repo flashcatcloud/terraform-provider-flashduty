@@ -168,7 +168,7 @@ Optional:
 
 Required:
 
-- `settings` (String) Webhook settings as JSON string.
+- `settings` (String, Sensitive) Webhook settings as JSON string.
 - `type` (String) Webhook type (e.g., `feishu_app`, `wecom`, `dingtalk`, `slack`).
 
 
