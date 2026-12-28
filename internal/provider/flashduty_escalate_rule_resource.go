@@ -223,6 +223,7 @@ func (r *EscalateRuleResource) Schema(ctx context.Context, req resource.SchemaRe
 											},
 											"settings": schema.StringAttribute{
 												Required:            true,
+												Sensitive:           true,
 												MarkdownDescription: "Webhook settings as JSON string.",
 											},
 										},

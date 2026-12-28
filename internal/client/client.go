@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -14,6 +15,7 @@ import (
 const (
 	DefaultBaseURL = "https://api.flashcat.cloud"
 	DefaultTimeout = 30 * time.Second
+	appKeyHeader   = "Fd-App-Key"
 )
 
 type Client struct {
@@ -75,26 +77,26 @@ func (c *Client) doRequest(ctx context.Context, method, path string, body any) (
 
 	u, err := url.Parse(fmt.Sprintf("%s%s", c.BaseURL, path))
 	if err != nil {
-		return nil, fmt.Errorf("failed to parse URL: %w", err)
+		return nil, fmt.Errorf("failed to parse URL: %w", sanitizeURLError(err))
 	}
-	q := u.Query()
-	q.Set("app_key", c.AppKey)
-	u.RawQuery = q.Encode()
 
 	req, err := http.NewRequestWithContext(ctx, method, u.String(), reqBody)
 	if err != nil {
-		return nil, fmt.Errorf("failed to create request: %w", err)
+		return nil, fmt.Errorf("failed to create request: %w", sanitizeURLError(err))
 	}
 
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json")
+	if c.AppKey != "" {
+		req.Header.Set(appKeyHeader, c.AppKey)
+	}
 	if c.UserAgent != "" {
 		req.Header.Set("User-Agent", c.UserAgent)
 	}
 
 	resp, err := c.HTTPClient.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("failed to execute request: %w", err)
+		return nil, fmt.Errorf("failed to execute request: %w", sanitizeURLError(err))
 	}
 	defer resp.Body.Close()
 
@@ -108,6 +110,38 @@ func (c *Client) doRequest(ctx context.Context, method, path string, body any) (
 	}
 
 	return respBody, nil
+}
+
+// sanitizeURLError returns a copy of err with query parameters and userinfo
+// stripped from any wrapped *url.Error URL so sensitive values do not appear
+// in returned diagnostics.
+func sanitizeURLError(err error) error {
+	if err == nil {
+		return nil
+	}
+	var urlErr *url.Error
+	if !errors.As(err, &urlErr) {
+		return err
+	}
+	return &url.Error{
+		Op:  urlErr.Op,
+		URL: sanitizeURLString(urlErr.URL),
+		Err: sanitizeURLError(urlErr.Err),
+	}
+}
+
+func sanitizeURLString(raw string) string {
+	if raw == "" {
+		return ""
+	}
+	parsed, err := url.Parse(raw)
+	if err != nil {
+		return "[redacted]"
+	}
+	parsed.RawQuery = ""
+	parsed.ForceQuery = false
+	parsed.User = nil
+	return parsed.String()
 }
 
 // doRequestWithResponse performs an HTTP request and unmarshals the response into the provided type.

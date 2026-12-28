@@ -203,5 +203,5 @@ Required:
 
 Required:
 
-- `settings` (String) Webhook settings as JSON string. Use `jsonencode()` to construct.
+- `settings` (String, Sensitive) Webhook settings as JSON string. Use `jsonencode()` to construct.
 - `type` (String) Webhook type (e.g., `feishu`, `dingtalk`, `slack`).
