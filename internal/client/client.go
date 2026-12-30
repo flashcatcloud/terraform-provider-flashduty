@@ -13,7 +13,7 @@ import (
 )
 
 const (
-	DefaultBaseURL = "https://api.flashcat.cloud"
+	DefaultBaseURL = "https://api.flashduty.com"
 	DefaultTimeout = 30 * time.Second
 	appKeyHeader   = "Fd-App-Key"
 )

@@ -32,4 +32,4 @@ provider "flashduty" {
 ### Optional
 
 - `app_key` (String, Sensitive) The APP Key for Flashduty API. Can be obtained from Flashduty Console -> Account Settings -> APP Key. Can also be set via `FLASHDUTY_APP_KEY` environment variable.
-- `base_url` (String) The base URL for Flashduty API. Defaults to `https://api.flashcat.cloud`. Can also be set via `FLASHDUTY_BASE_URL` environment variable.
+- `base_url` (String) The base URL for Flashduty API. Defaults to `https://api.flashduty.com`. Can also be set via `FLASHDUTY_BASE_URL` environment variable.

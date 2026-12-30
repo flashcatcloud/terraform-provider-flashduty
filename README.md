@@ -7,7 +7,7 @@
 
 English | [中文](README_zh.md)
 
-The Flashduty Terraform provider allows you to manage [Flashduty](https://flashcat.cloud/product/flashduty) resources as infrastructure-as-code using [Terraform](https://www.terraform.io/).
+The Flashduty Terraform provider allows you to manage [Flashduty](https://www.flashduty.com) resources as infrastructure-as-code using [Terraform](https://www.terraform.io/).
 
 ## Supported Resources
 
