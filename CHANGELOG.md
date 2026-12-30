@@ -1,3 +1,15 @@
+## 0.1.2
+
+BUG FIXES:
+
+* `flashduty_channel`, `flashduty_route`, `flashduty_schedule`: preserve server-side `false` and `0` values on read instead of coercing them to `null` (affecting `group.all_equals_required`, `group.time_window`, `cases[].fallthrough`, `layers[].fair_rotation`, `layers[].mask_continuous_enabled`, `layers[].restrict_mode`, `layers[].handoff_time`, and `notify.advance_in_time`), with matching schema defaults so explicitly configured zero values converge cleanly without perpetual plan diffs.
+* `provider`: strip query parameters and userinfo from `*url.Error` transport diagnostics so sensitive URL components are not exposed in Terraform error output.
+* `flashduty_escalate_rule`, `flashduty_schedule`: mark `webhooks[].settings` as `sensitive` in the resource schema so webhook URLs, tokens, and signing secrets are redacted from plan and apply output.
+
+ENHANCEMENTS:
+
+* `provider`: send `app_key` in the `Fd-App-Key` HTTP request header instead of the `?app_key=` URL query parameter.
+
 ## 0.1.1
 
 BUG FIXES:
