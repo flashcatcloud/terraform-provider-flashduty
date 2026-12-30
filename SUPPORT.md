@@ -12,4 +12,4 @@ If you need help with terraform-provider-flashduty, here are some resources:
 ## Community
 
 - [Flashduty Website](https://flashduty.com)
-- [Flashcat Cloud](https://flashcat.cloud)
+- [Flashduty](https://www.flashduty.com)

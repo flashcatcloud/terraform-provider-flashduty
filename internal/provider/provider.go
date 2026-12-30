@@ -40,7 +40,7 @@ func (p *FlashdutyProvider) Schema(ctx context.Context, req provider.SchemaReque
 				Sensitive:           true,
 			},
 			"base_url": schema.StringAttribute{
-				MarkdownDescription: "The base URL for Flashduty API. Defaults to `https://api.flashcat.cloud`. Can also be set via `FLASHDUTY_BASE_URL` environment variable.",
+				MarkdownDescription: "The base URL for Flashduty API. Defaults to `https://api.flashduty.com`. Can also be set via `FLASHDUTY_BASE_URL` environment variable.",
 				Optional:            true,
 			},
 		},

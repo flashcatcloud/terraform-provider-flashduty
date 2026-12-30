@@ -7,7 +7,7 @@
 
 [English](README.md) | 中文
 
-Flashduty Terraform Provider 允许您使用 [Terraform](https://www.terraform.io) 以基础设施即代码的方式管理 [Flashduty](https://flashcat.cloud/product/flashduty) 资源。
+Flashduty Terraform Provider 允许您使用 [Terraform](https://www.terraform.io) 以基础设施即代码的方式管理 [Flashduty](https://www.flashduty.com) 资源。
 
 ## 支持的资源
 
